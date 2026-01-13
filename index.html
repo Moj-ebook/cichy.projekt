@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Bukiet lilii 🌸</title>
+<style>
+  body { margin: 0; background: #222; display: flex; justify-content: center; align-items: flex-end; height: 100vh; }
+  canvas { display: block; border: 2px solid white; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+// Funkcja ustawiająca fizyczny rozmiar canvas na pełny ekran
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+class Lily {
+  constructor(x) {
+    this.x = x;
+    this.y = canvas.height;
+    this.size = 0;
+    this.growth = 1;
+    this.stemHeight = 0;
+    this.maxStem = canvas.height * 0.3;
+    this.maxFlower = canvas.height * 0.12;
+  }
+
+  draw() {
+    // łodyga
+    ctx.strokeStyle = "#228B22";
+    ctx.lineWidth = canvas.width * 0.008;
+    ctx.beginPath();
+    ctx.moveTo(this.x, canvas.height);
+    ctx.lineTo(this.x, canvas.height - this.stemHeight);
+    ctx.stroke();
+
+    // kwiat
+    if(this.stemHeight >= this.maxStem){
+      ctx.save();
+      ctx.translate(this.x, canvas.height - this.stemHeight);
+      for(let i=0; i<5; i++){
+        let gradient = ctx.createRadialGradient(0,0,this.size*0.1,0,0,this.size);
+        gradient.addColorStop(0, "#ffc0cb");
+        gradient.addColorStop(1, "#ff69b4");
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.ellipse(0, this.size/2, this.size/2, this.size, 0, 0, Math.PI*2);
+        ctx.fill();
+        ctx.rotate((Math.PI*2)/5);
+      }
+      ctx.restore();
+    }
+  }
+
+  update() {
+    if(this.stemHeight < this.maxStem) this.stemHeight += 2;
+    else if(this.size < this.maxFlower) this.size += this.growth;
+    this.draw();
+  }
+}
+
+// pozycje bukietu
+function getBouquetPositions(n){
+  const spacing = canvas.width / (n+1);
+  return Array.from({length: n}, (_, i) => spacing * (i+1));
+}
+
+let lilies = [];
+
+function animate(){
+  ctx.fillStyle = '#222';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  const bouquetX = getBouquetPositions(5);
+  if(lilies.length < bouquetX.length){
+    lilies.push(new Lily(bouquetX[lilies.length]));
+  }
+
+  lilies.forEach(l => l.update());
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
